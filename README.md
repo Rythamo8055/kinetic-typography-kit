@@ -6,7 +6,8 @@ Only the overlay goes through a browser. The source video is processed by ffmpeg
 
 **npm:** `kinetic-typography-kit` **v0.4.0** · **CLI:** `kt` · **Repo:** [Rythamo8055/kinetic-typography-kit](https://github.com/Rythamo8055/kinetic-typography-kit)
 
-**Review all 12 clips in one gallery:** [`review/index.html`](review/index.html)
+**Review all 12 clips in one gallery:** [`review/index.html`](review/index.html)  
+**Sound-design playbook:** [`sound/README.md`](sound/README.md)
 
 ## Install
 
@@ -137,6 +138,18 @@ effects/<id>/output/<name>.mp4     final clip
 
 The `render/` scripts are legacy repo helpers that use the installed `lower-thirds` skill (`render/render.sh`, `render/composite.sh`). The npm CLI uses the bundled `src/render.js`, so package consumers do not need that skill.
 
+## Sound design
+
+Type hits harder with sound. [`sound/README.md`](sound/README.md) covers:
+
+- free SFX libraries and their licences (Mixkit, Pixabay, Freesound CC0, Sonniss)
+- whoosh / impact / riser / sub-drop recipes
+- a cue map for all 12 effects
+- installable sound-design and beat-sync skills
+- generated-SFX tools (ZzFX, jsfxr, Tone.js)
+
+[`sound/cues.example.json`](sound/cues.example.json) is the starter cue-sheet shape for a `kt mix` command.
+
 ## Requirements
 
 - Node 18+
@@ -204,6 +217,9 @@ kinetic-typography/
 │   ├── README.md
 │   ├── link-videos.sh
 │   └── videos/                 # local symlinks (gitignored)
+├── sound/                      # sound-design playbook + cue sheet
+│   ├── README.md
+│   └── cues.example.json
 └── effects/
     ├── 01-static-knockout/
     ├── 02-grow-white/

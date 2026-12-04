@@ -25,7 +25,8 @@
     "effects/*/README.md",
     "effects/*/preview",
     "effects/*/output",
-    "review"
+    "review",
+    "sound"
   ],
   "scripts": {
     "test": "node bin/kt.js --help"
