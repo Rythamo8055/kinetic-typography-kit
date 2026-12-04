@@ -6,7 +6,7 @@ Copy-paste prompts for rebuilding each effect. The code files are the source of 
 
 ```text
 Create a [DURATION]s [WIDTH]x[HEIGHT] [FPS]fps HTML canvas overlay for [SOURCE].
-Use `kt render` to output a transparent ProRes 4444 .mov, then composite with ffmpeg.
+Use `kt render` to output a transparent ProRes 4444 .mov, then composite with `kt composite`, `kt matte`, `kt behind`, or `kt stack`.
 
 Effect: [EFFECT NAME / ALIASES]
 Text: [WORD] in Anton.
@@ -82,6 +82,31 @@ kt roto SOURCE.mp4 -o out/matte.mp4 --duration 5
 kt behind SOURCE.mp4 out/text.mov out/matte.mp4 -o output/behind.mp4 --duration 5
 ```
 
+## 08 — Multi-plane + tracked tag
+
+```text
+Create three 5s 1280x720 30fps overlays for one 5s talking-head clip:
+1. Back: “STORY” in cream Anton, 380px, enters from the right 0.2–2.3s, holds 2.3–3.4s, exits left 3.4–5.0s.
+2. Front: “IN MOTION” in gold (#E8B04B), 86px, wide tracking, crosses left-to-right 0.35–4.4s near the bottom.
+3. Tracked tag: “TRACK” in cream, following a point on the left forearm starting at (400, 590), offset (−150, −80), with a dot and a thin leader line.
+
+Make a person matte. Composite in this order:
+background → back text → subject cutout → front text → tracked tag.
+No fades. The tracked tag is a front layer.
+```
+
+Or with the CLI:
+
+```bash
+kt render back-word.html  -o out/back.mov  --text STORY
+kt render front-word.html -o out/front.mov --text "IN MOTION"
+kt track SOURCE.mp4 -o out/track.mov --text TRACK --x 400 --y 590 \
+  --offset-x -150 --offset-y -80 --duration 5
+kt stack SOURCE.mp4 out/matte.mp4 \
+  --back out/back.mov --front out/front.mov --front out/track.mov \
+  -o output/multi-plane.mp4 --duration 5
+```
+
 ## One-line briefs (for a human editor)
 
 ```text
@@ -94,6 +119,10 @@ Dual-video text matte: a second video replaces the black plate, video A plays in
 
 ```text
 Text behind subject: the person is cut out with a subject matte, the word passes behind them, and the head and body occlude the type. No green screen.
+```
+
+```text
+Multi-plane text: a big slow word sits behind the subject, a small fast word sits in front, and a tracked tag follows the hand. The speed difference sells the depth.
 ```
 
 ## Search terms for tutorials
@@ -116,3 +145,8 @@ Text behind subject: the person is cut out with a subject matte, the word passes
 - `mediapipe selfie segmentation`
 - `RobustVideoMatting`
 - `Cutie video object segmentation`
+- `multi-plane text after effects`
+- `parallax typography`
+- `tracked text after effects`
+- `motion tracking text tag`
+- `text attached to subject`

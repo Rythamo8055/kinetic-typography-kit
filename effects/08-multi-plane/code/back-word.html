@@ -1,0 +1,70 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: auto; }
+  @font-face { font-family: 'AntonLocal'; src: url('../../../assets/Anton-Regular.ttf') format('truetype'); }
+</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+const W = 1280, H = 720, FPS = 30, DUR = 5;
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+const q = new URLSearchParams(location.search);
+const WORD = (q.get('text') || 'STORY').toUpperCase();
+const CREAM = '#F2EFE4';
+
+const inv = (a, b, t) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+const eo = t => 1 - Math.pow(1 - t, 3);
+const eio = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const BASE = Math.min(380, 1900 / WORD.length);
+
+function draw(frame) {
+  const t = frame / FPS;
+  ctx.clearRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.font = `400 ${BASE}px Anton, AntonLocal, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '-8px';
+
+  const tw = ctx.measureText(WORD).width;
+  const startX = W / 2 + tw / 2 + 160;
+  const endX = -W / 2 - tw / 2 - 160;
+
+  // Slow layer: enters, holds, leaves.
+  const enter = eo(inv(0.2, 2.3, t));
+  const exit = eio(inv(3.4, 5.0, t));
+  const x = startX + (0 - startX) * enter + (endX - 0) * exit;
+
+  ctx.translate(W / 2 + x, H * 0.52);
+  ctx.fillStyle = CREAM;
+  ctx.fillText(WORD, 0, 0);
+  ctx.restore();
+}
+
+window.draw = draw;
+window.FPS = FPS;
+window.FRAMES = Math.round(DUR * FPS);
+window.ready = (async () => {
+  await document.fonts.load('400 160px Anton');
+  await document.fonts.load('400 160px AntonLocal');
+  await document.fonts.ready;
+})();
+
+if (!location.search.includes('render')) {
+  let f = 0;
+  (function loop() { draw(f % window.FRAMES); f++; requestAnimationFrame(loop); })();
+}
+</script>
+</body>
+</html>

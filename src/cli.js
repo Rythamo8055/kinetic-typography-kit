@@ -12,8 +12,9 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { render } from './render.js';
 import { composite } from './composite.js';
-import { matte, behind } from './layers.js';
+import { matte, behind, stack } from './layers.js';
 import { roto } from './roto.js';
+import { trackText } from './track.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
@@ -27,6 +28,8 @@ Usage:
   kt composite <source> <overlay> -o <out.mp4> [--duration 5] [--start 0] [--audio <track.wav>] [--encoder <name>]
   kt matte <inside> <outside> <mask> -o <out.mp4> [--duration 6] [--audio <track>] [--fps 60] [--width 1280] [--height 720]
   kt behind <source> <text-overlay> <matte> -o <out.mp4> [--duration 5] [--audio <track>] [--fps 30]
+  kt stack <source> <matte> -o <out.mp4> --back <text.mov> [--back ...] --front <text.mov> [--front ...] [--duration 5] [--fps 30]
+  kt track <video> -o <text.mov> --text TRACK --x 400 --y 590 [--duration 5] [--fps 30] [--offset-x -150] [--offset-y -80]
   kt roto <video> -o <matte.mp4> [--duration 5] [--start 0] [--fps 30] [--width 1280] [--height 720]
   kt init <name> [--dir <path>]
   kt list
@@ -40,6 +43,8 @@ render:
 composite:  one source + one transparent overlay.
 matte:      video A inside an alpha text mask, video B outside.
 behind:     background -> text -> subject cutout (text behind subject).
+stack:      background -> back text -> subject -> front text (multi-plane).
+track:      track a point and render a text tag that follows it.
 roto:       MediaPipe person matte; needs python3 + mediapipe + opencv-python.
 
 The page must expose window.draw(frame), window.FPS and window.FRAMES.
@@ -128,6 +133,58 @@ async function cmdBehind(values, positionals) {
   console.log(`Wrote ${result.output}`);
 }
 
+async function cmdStack(values, positionals) {
+  const [source, mattePath] = positionals;
+  const output = values.output;
+  if (!source || !mattePath || !output) {
+    throw new Error('usage: kt stack <source> <matte> -o <out.mp4> --back text.mov [--front text.mov]');
+  }
+  const result = await stack({
+    source,
+    matte: mattePath,
+    back: values.back || [],
+    front: values.front || [],
+    output,
+    duration: values.duration ? Number(values.duration) : 5,
+    audio: values.audio,
+    fps: values.fps ? Number(values.fps) : 30,
+    width: values.width ? Number(values.width) : 1280,
+    height: values.height ? Number(values.height) : 720,
+    encoder: values.encoder,
+  });
+  console.log(`Wrote ${result.output} (${result.back} back, ${result.front} front)`);
+}
+
+async function cmdTrack(values, positionals) {
+  const input = positionals[0];
+  const output = values.output;
+  if (!input || !output) {
+    throw new Error('usage: kt track <video> -o <text.mov> --text TRACK --x 400 --y 590');
+  }
+  const result = await trackText({
+    input,
+    output,
+    text: values.text || 'TRACK',
+    x: Number(values.x),
+    y: Number(values.y),
+    width: values.width ? Number(values.width) : 1280,
+    height: values.height ? Number(values.height) : 720,
+    fps: values.fps ? Number(values.fps) : 30,
+    start: values.start ? Number(values.start) : 0,
+    duration: values.duration ? Number(values.duration) : 5,
+    size: values.size ? Number(values.size) : 56,
+    font: values.font,
+    color: values.color || '#F2EFE4',
+    offsetX: values['offset-x'] ? Number(values['offset-x']) : -150,
+    offsetY: values['offset-y'] ? Number(values['offset-y']) : -80,
+    smooth: values.smooth ? Number(values.smooth) : 0.55,
+    leader: !values['no-leader'],
+    preview: values.preview,
+    json: values.json,
+  });
+  console.log(`Wrote ${result.output}`);
+}
+
 async function cmdRoto(values, positionals) {
   const input = positionals[0];
   const output = values.output;
@@ -202,8 +259,20 @@ function cmdList() {
 }
 
 export async function main(argv) {
+  // parseArgs treats "-150" as an option. Normalise the two signed options.
+  const normalized = [];
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if ((arg === '--offset-x' || arg === '--offset-y') && argv[i + 1] && /^-?\d/.test(argv[i + 1])) {
+      normalized.push(`${arg}=${argv[i + 1]}`);
+      i++;
+    } else {
+      normalized.push(arg);
+    }
+  }
+
   const { values, positionals } = parseArgs({
-    args: argv,
+    args: normalized,
     allowPositionals: true,
     options: {
       output: { type: 'string', short: 'o' },
@@ -217,6 +286,19 @@ export async function main(argv) {
       width: { type: 'string' },
       height: { type: 'string' },
       model: { type: 'string' },
+      back: { type: 'string', multiple: true },
+      front: { type: 'string', multiple: true },
+      x: { type: 'string' },
+      y: { type: 'string' },
+      size: { type: 'string' },
+      font: { type: 'string' },
+      color: { type: 'string' },
+      'offset-x': { type: 'string' },
+      'offset-y': { type: 'string' },
+      smooth: { type: 'string' },
+      'no-leader': { type: 'boolean' },
+      preview: { type: 'string' },
+      json: { type: 'string' },
       dir: { type: 'string' },
       help: { type: 'boolean', short: 'h' },
       version: { type: 'boolean', short: 'v' },
@@ -237,6 +319,8 @@ export async function main(argv) {
   if (command === 'composite') return cmdComposite(values, positionals);
   if (command === 'matte') return cmdMatte(values, positionals);
   if (command === 'behind') return cmdBehind(values, positionals);
+  if (command === 'stack') return cmdStack(values, positionals);
+  if (command === 'track') return cmdTrack(values, positionals);
   if (command === 'roto') return cmdRoto(values, positionals);
   if (command === 'init') return cmdInit(values, positionals);
   if (command === 'list') return cmdList();

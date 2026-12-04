@@ -130,3 +130,102 @@ export async function behind({
   await run(FFMPEG, args);
   return { output: out, duration: dur, fps: f, width: w, height: h };
 }
+
+/**
+ * Multi-plane text: background -> back text layers -> subject -> front text layers.
+ * @param {{source:string, matte:string, back?:string[], front?:string[], output:string, duration?:number, audio?:string, fps?:number, width?:number, height?:number, encoder?:string}} options
+ */
+export async function stack({
+  source,
+  matte,
+  back = [],
+  front = [],
+  output,
+  duration = 5,
+  audio,
+  fps = 30,
+  width = 1280,
+  height = 720,
+  encoder,
+} = {}) {
+  const backLayers = Array.isArray(back) ? back : back ? [back] : [];
+  const frontLayers = Array.isArray(front) ? front : front ? [front] : [];
+  const layers = [...backLayers, ...frontLayers];
+
+  if (!source || !matte || !output) throw new Error('stack requires source, matte and output paths');
+  if (layers.length === 0) throw new Error('stack requires at least one --back or --front layer');
+
+  const src = resolve(source);
+  const msk = resolve(matte);
+  const out = resolve(output);
+  if (!existsSync(src)) throw new Error(`source not found: ${src}`);
+  if (!existsSync(msk)) throw new Error(`matte not found: ${msk}`);
+  for (const layer of layers) {
+    if (!existsSync(resolve(layer))) throw new Error(`text layer not found: ${resolve(layer)}`);
+  }
+  if (audio && !existsSync(resolve(audio))) throw new Error(`audio not found: ${resolve(audio)}`);
+
+  const dur = Number(duration);
+  const f = Number(fps);
+  const w = Number(width);
+  const h = Number(height);
+  if (!Number.isFinite(dur) || dur <= 0) throw new Error('duration must be a positive number of seconds');
+  if (!Number.isFinite(f) || f <= 0) throw new Error('fps must be positive');
+  if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) throw new Error('width and height must be positive');
+
+  mkdirSync(dirname(out), { recursive: true });
+  ensureFfmpeg();
+
+  const trim = `fps=${f},trim=duration=${dur},setpts=PTS-STARTPTS`;
+  const scale = `scale=${w}:${h}:flags=bicubic`;
+  const parts = [
+    `[0:v]${scale},${trim},split=2[bg][fg]`,
+    `[1:v]${scale},${trim},format=gray[m]`,
+    `[fg][m]alphamerge[subj]`,
+  ];
+
+  let step = 0;
+  let inputIndex = 2;
+  let base = 'bg';
+
+  for (const _ of backLayers) {
+    parts.push(`[${inputIndex}:v]${scale},${trim}[L${step}]`);
+    parts.push(`[${base}][L${step}]overlay=0:0:format=auto[B${step}]`);
+    base = `B${step}`;
+    step++;
+    inputIndex++;
+  }
+
+  parts.push(`[${base}][subj]overlay=0:0:format=auto[S]`);
+  base = 'S';
+
+  for (const _ of frontLayers) {
+    parts.push(`[${inputIndex}:v]${scale},${trim}[L${step}]`);
+    parts.push(`[${base}][L${step}]overlay=0:0:format=auto[F${step}]`);
+    base = `F${step}`;
+    step++;
+    inputIndex++;
+  }
+
+  parts.push(`[${base}]format=yuv420p[v]`);
+
+  const audioIndex = 2 + layers.length;
+  if (audio) {
+    const fadeStart = Math.max(0, dur - 0.4);
+    parts.push(`[${audioIndex}:a]atrim=duration=${dur},asetpts=PTS-STARTPTS,afade=t=out:st=${fadeStart}:d=0.4[a]`);
+  }
+
+  const args = ['-y', '-loglevel', 'error', '-i', src, '-i', msk];
+  for (const layer of layers) args.push('-i', resolve(layer));
+  if (audio) args.push('-i', resolve(audio));
+  args.push('-filter_complex', parts.join(';'), '-map', '[v]');
+  if (audio) args.push('-map', '[a]');
+  args.push('-c:v', encoder || detectEncoder(), '-b:v', '6M', '-pix_fmt', 'yuv420p');
+  if (audio) args.push('-c:a', 'aac', '-b:a', '192k', '-shortest');
+  else args.push('-an');
+  args.push('-movflags', '+faststart', out);
+
+  await run(FFMPEG, args);
+  return { output: out, duration: dur, fps: f, width: w, height: h, back: backLayers.length, front: frontLayers.length };
+}
+

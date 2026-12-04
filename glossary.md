@@ -27,6 +27,11 @@ There is no single universal name. Use the term that fits the discipline, or use
 | **Subject matte** / **person matte** | A grayscale or alpha cutout of the subject, used to layer them over the type. | VFX, post-production |
 | **Rotoscoping** / **roto** | Cutting a subject out of footage, manually or with a model. | VFX |
 | **Occlusion text** / **depth layering** | Type placed at a different apparent depth so the subject occludes it. | Motion design |
+| **Multi-plane text** | Two or more text layers at different apparent depths; some behind, some in front of the subject. | This library (08) |
+| **Parallax typography** | Layers move at different speeds/directions to imply depth. | Motion design |
+| **Tracked text** / **text tag** | A label pinned to a point on the subject; it follows the motion. | Motion graphics, sports edits |
+| **Leader line** | A thin line connecting a label to its tracked point. | UI, motion graphics |
+| **Foreground/background text** | Text split across the subject so part is hidden and part is on top. | Compositing |
 | **Segmentation** | Per-pixel classification (person vs background) used to build a matte. | Computer vision |
 | **Sandwich composite** | Background → text → subject cutout, so the text sits between the plates. | This library (07) |
 | **Holdout matte** | A matte that removes part of a layer so another layer can sit in front. | VFX |
@@ -35,7 +40,7 @@ There is no single universal name. Use the term that fits the discipline, or use
 | **See-through text** / **cutout text** | Colloquial names for the knockout look. | Social video |
 | **Kinetic text matte** | A useful umbrella for the whole family. | This library |
 
-## The exact names for this library’s three current effects
+## The exact names for this library’s four current effects
 
 > **Knockout-text zoom-through** (05)  
 > also: **transparent text-matte zoom reveal**, **text portal zoom**, **through-the-letter transition**
@@ -46,6 +51,9 @@ There is no single universal name. Use the term that fits the discipline, or use
 > **Text behind subject** (07)  
 > also: **subject-matte occlusion**, **roto text**, **text behind person/object**, **depth-layered type**
 
+> **Multi-plane + tracked text** (08)  
+> also: **parallax typography**, **multi-layer text**, **tracked text tag**, **foreground/background text**
+
 One-sentence briefs for an editor:
 
 > “A **knockout-text zoom-through**: the word is punched out so the footage shows through the letters, then it scales up and we zoom through the letter until the video fills the frame — no fade, no white fill.”
@@ -53,3 +61,5 @@ One-sentence briefs for an editor:
 > “A **dual-video text matte**: video B replaces the black plate, video A plays inside the growing word mask, and A takes over the frame. No fade.”
 
 > “**Text behind subject**: a subject matte cuts the person out and the word passes behind them, so the head and body occlude the type. No green screen.”
+
+> “**Multi-plane text with a tracked tag**: a big slow word sits behind the person, a small fast word sits in front, and a tracked label follows the hand. The speed difference sells the depth.”
