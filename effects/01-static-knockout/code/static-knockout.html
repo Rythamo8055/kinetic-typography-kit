@@ -1,0 +1,77 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: auto; }
+  @font-face { font-family: 'AntonLocal'; src: url('../../../assets/Anton-Regular.ttf') format('truetype'); }
+</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+const W = 1280, H = 720, FPS = 60, DUR = 5;
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+// offscreen: black card with the 1MB text punched out as a transparent hole
+const off = document.createElement('canvas');
+off.width = W; off.height = H;
+const o = off.getContext('2d');
+
+const eo = t => 1 - Math.pow(1 - t, 3);
+const inv = (a, b, t) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+
+function draw(frame) {
+  const t = frame / FPS;
+  ctx.clearRect(0, 0, W, H);
+
+  // hold the black card for 2.8s, then fade it away
+  const fade = 1 - eo(inv(2.8, 3.35, t));
+  if (fade <= 0) return;
+
+  o.clearRect(0, 0, W, H);
+  o.fillStyle = '#000';
+  o.fillRect(0, 0, W, H);
+
+  // slow push-in on the cutout
+  const s = 1.06 - 0.06 * eo(inv(0, 3.2, t));
+  o.save();
+  o.globalCompositeOperation = 'destination-out';
+  o.translate(W / 2, H / 2 + 60);
+  o.scale(s, s);
+  o.font = '400 460px Anton, AntonLocal, sans-serif';
+  o.textAlign = 'center';
+  o.textBaseline = 'middle';
+  if ('letterSpacing' in o) o.letterSpacing = '-10px';
+  o.fillStyle = '#fff';
+  o.fillText('1MB', 0, 0);
+  o.restore();
+
+  // draw the card with the current opacity; the letters stay see-through
+  ctx.save();
+  ctx.globalAlpha = fade;
+  ctx.drawImage(off, 0, 0);
+  ctx.restore();
+}
+
+window.draw = draw;
+window.FPS = FPS;
+window.FRAMES = Math.round(DUR * FPS);
+window.ready = (async () => {
+  await document.fonts.load('400 460px Anton');
+  await document.fonts.load('400 460px AntonLocal');
+  await document.fonts.ready;
+})();
+
+if (!location.search.includes('render')) {
+  let f = 0;
+  (function loop() { draw(f % window.FRAMES); f++; requestAnimationFrame(loop); })();
+}
+</script>
+</body>
+</html>

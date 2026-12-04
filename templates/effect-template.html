@@ -1,0 +1,69 @@
+<!doctype html>
+<!--
+  Kinetic Typography starter.
+  `kt init my-effect` copies this to code/my-effect.html and puts the font at
+  assets/Anton-Regular.ttf next to code/. If you move this file into
+  effects/<NN-name>/code/, change the @font-face path to ../../../assets/Anton-Regular.ttf.
+
+  Render:  kt render code/my-effect.html out/my-effect.mov
+  Compose: kt composite SOURCE.mp4 out/my-effect.mov output/my-effect.mp4 --duration 5
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: auto; }
+  @font-face { font-family: 'AntonLocal'; src: url('../assets/Anton-Regular.ttf') format('truetype'); }
+</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+const W = 1280, H = 720, FPS = 60, DUR = 5;
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+const q = new URLSearchParams(location.search);
+const TEXT = (q.get('text') || 'TITLE').toUpperCase();
+
+const eo = t => 1 - Math.pow(1 - t, 3);
+const inv = (a, b, t) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+
+function draw(frame) {
+  const t = frame / FPS;
+  ctx.clearRect(0, 0, W, H);
+
+  // Starter: a small scale-in. Replace this with your effect.
+  const p = eo(inv(0, 0.6, t));
+  ctx.save();
+  ctx.translate(W / 2, H / 2);
+  ctx.scale(0.9 + 0.1 * p, 0.9 + 0.1 * p);
+  ctx.font = `400 240px Anton, AntonLocal, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '-6px';
+  ctx.fillStyle = '#F2EFE4';
+  ctx.fillText(TEXT, 0, 0);
+  ctx.restore();
+}
+
+window.draw = draw;
+window.FPS = FPS;
+window.FRAMES = Math.round(DUR * FPS);
+window.ready = (async () => {
+  await document.fonts.load('400 160px Anton');
+  await document.fonts.load('400 160px AntonLocal');
+  await document.fonts.ready;
+})();
+
+if (!location.search.includes('render')) {
+  let f = 0;
+  (function loop() { draw(f % window.FRAMES); f++; requestAnimationFrame(loop); })();
+}
+</script>
+</body>
+</html>
