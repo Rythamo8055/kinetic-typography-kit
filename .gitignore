@@ -1,6 +1,7 @@
 node_modules/
 *.tgz
 effects/*/out/
+review/videos/
 __pycache__/
 *.pyc
 .DS_Store

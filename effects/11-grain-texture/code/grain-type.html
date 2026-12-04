@@ -1,0 +1,123 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: auto; }
+  @font-face { font-family: 'AntonLocal'; src: url('../../../assets/Anton-Regular.ttf') format('truetype'); }
+</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+const W = 1280, H = 720, FPS = 30, DUR = 5;
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+const q = new URLSearchParams(location.search);
+const WORD = (q.get('text') || 'GRAIN').toUpperCase();
+const SIZE = Math.min(340, 1800 / WORD.length);
+
+// Seeded paper/grain tile, generated once.
+const TILE = 256;
+const tile = document.createElement('canvas');
+tile.width = tile.height = TILE;
+const tctx = tile.getContext('2d');
+const image = tctx.createImageData(TILE, TILE);
+let seed = 0x9e3779b9;
+const rnd = () => {
+  seed = (seed * 1664525 + 1013904223) >>> 0;
+  return seed / 4294967296;
+};
+for (let y = 0; y < TILE; y++) {
+  for (let x = 0; x < TILE; x++) {
+    const i = (y * TILE + x) * 4;
+    const n = 0.78 + rnd() * 0.24;
+    const dark = rnd() < 0.025 ? 0.55 : 1;
+    image.data[i] = Math.round(233 * n * dark);
+    image.data[i + 1] = Math.round(226 * n * dark);
+    image.data[i + 2] = Math.round(208 * n * dark);
+    image.data[i + 3] = 255;
+  }
+}
+tctx.putImageData(image, 0, 0);
+for (let i = 0; i < 140; i++) {
+  const x = rnd() * TILE;
+  const y = rnd() * TILE;
+  const len = 5 + rnd() * 26;
+  const ang = rnd() * Math.PI;
+  tctx.strokeStyle = rnd() > 0.5
+    ? 'rgba(255,248,230,0.10)'
+    : 'rgba(60,52,40,0.10)';
+  tctx.lineWidth = 0.6 + rnd() * 0.8;
+  tctx.beginPath();
+  tctx.moveTo(x, y);
+  tctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+  tctx.stroke();
+}
+
+const pattern = ctx.createPattern(tile, 'repeat');
+
+function draw(frame) {
+  const t = frame / FPS;
+  ctx.clearRect(0, 0, W, H);
+
+  if (pattern.setTransform && typeof DOMMatrix !== 'undefined') {
+    pattern.setTransform(new DOMMatrix().translate((frame * 1.7) % TILE, (frame * 0.9) % TILE));
+  }
+
+  const breath = 1 + 0.012 * Math.sin(2 * Math.PI * t / DUR);
+
+  ctx.save();
+  ctx.translate(W / 2, H * 0.52);
+  ctx.scale(breath, breath);
+  ctx.font = `400 ${SIZE}px Anton, AntonLocal, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '-6px';
+
+  // Paper shadow.
+  ctx.save();
+  ctx.translate(9, 13);
+  ctx.fillStyle = 'rgba(0,0,0,0.38)';
+  ctx.fillText(WORD, 0, 0);
+  ctx.restore();
+
+  // Subtle misregistration.
+  ctx.globalCompositeOperation = 'screen';
+  ctx.fillStyle = 'rgba(255,60,40,0.22)';
+  ctx.fillText(WORD, -3, 0);
+  ctx.fillStyle = 'rgba(40,200,255,0.22)';
+  ctx.fillText(WORD, 3, 0);
+  ctx.globalCompositeOperation = 'source-over';
+
+  // Cream paper fill, textured by the moving tile.
+  ctx.fillStyle = pattern;
+  ctx.fillText(WORD, 0, 0);
+
+  ctx.strokeStyle = 'rgba(20,18,16,0.35)';
+  ctx.lineWidth = 2;
+  ctx.strokeText(WORD, 0, 0);
+  ctx.restore();
+}
+
+window.draw = draw;
+window.FPS = FPS;
+window.FRAMES = Math.round(DUR * FPS);
+window.ready = (async () => {
+  await document.fonts.load('400 160px Anton');
+  await document.fonts.load('400 160px AntonLocal');
+  await document.fonts.ready;
+})();
+
+if (!location.search.includes('render')) {
+  let f = 0;
+  (function loop() { draw(f % window.FRAMES); f++; requestAnimationFrame(loop); })();
+}
+</script>
+</body>
+</html>

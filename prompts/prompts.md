@@ -107,6 +107,39 @@ kt stack SOURCE.mp4 out/matte.mp4 \
   -o output/multi-plane.mp4 --duration 5
 ```
 
+## 09 — Variable-font pulse
+
+```text
+Create a 5s 1280x720 30fps transparent canvas overlay with “PULSE” in Archivo Variable (cream #F2EFE4). Animate the weight axis continuously from 120 to 900 and back twice over 5s, with a subtle horizontal scale from 0.94 to 1.07. No cuts, no fills, no background. Render to ProRes 4444 alpha and composite over a dark warm stage.
+```
+
+## 10 — 3D extrude
+
+```text
+Create a 5s 1280x720 30fps transparent canvas overlay with “DEPTH” in Anton, cream face, 28 dark offset copies stepping down-right to fake a 3D extrusion, a thin gold edge, and a slow yaw/scale. No background. Render to ProRes 4444 alpha and composite over a dark warm stage.
+```
+
+## 11 — Grain / texture
+
+```text
+Create a 5s 1280x720 30fps transparent canvas overlay with “GRAIN” in Anton. Fill the letters with a cream paper texture (seeded noise + fibers), add a soft paper shadow and a subtle red/cyan misregistration, and animate the texture drifting inside the glyphs. No background. Render to ProRes 4444 alpha and composite over a dark warm stage.
+```
+
+## 12 — Audio-reactive
+
+```text
+Create a 5s 1280x720 30fps transparent canvas overlay with “BASS” in Archivo Variable. Analyse a 120 BPM track into a per-frame RMS envelope, and drive weight (150–900), scale, gold glow and a level line from it. No background. Render to ProRes 4444 alpha and composite over a dark warm stage with the beat.
+```
+
+Or with the CLI:
+
+```bash
+kt audio assets/beat.wav -o code/envelope.js --duration 5 --fps 30
+kt render code/audio-pulse.html -o out/audio-pulse.mov --duration 5
+kt composite assets/stage.mp4 out/audio-pulse.mov -o output/audio-pulse.mp4 \
+  --duration 5 --audio assets/beat.wav
+```
+
 ## One-line briefs (for a human editor)
 
 ```text
@@ -123,6 +156,22 @@ Text behind subject: the person is cut out with a subject matte, the word passes
 
 ```text
 Multi-plane text: a big slow word sits behind the subject, a small fast word sits in front, and a tracked tag follows the hand. The speed difference sells the depth.
+```
+
+```text
+Variable-font pulse: one word breathes from hairline to black, twice. No movement, just the letterforms changing weight.
+```
+
+```text
+3D extrude: the word is a chunky slab of offset copies, slowly yawing like a physical object.
+```
+
+```text
+Grain/texture type: the letters are printed on paper — grain, fibers, a soft shadow and a faint RGB misregistration.
+```
+
+```text
+Audio-reactive type: every kick pushes the word heavier, larger and brighter, with a level line underneath.
 ```
 
 ## Search terms for tutorials
@@ -150,3 +199,8 @@ Multi-plane text: a big slow word sits behind the subject, a small fast word sit
 - `tracked text after effects`
 - `motion tracking text tag`
 - `text attached to subject`
+- `variable font animation after effects`
+- `3d extruded text after effects`
+- `paper texture text effect`
+- `audio reactive text after effects`
+- `text to the beat tutorial`

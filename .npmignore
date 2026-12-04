@@ -3,3 +3,4 @@ __pycache__/
 node_modules/
 *.tgz
 effects/*/out/
+review/videos/

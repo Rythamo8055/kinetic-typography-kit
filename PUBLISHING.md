@@ -1,17 +1,17 @@
 # Package & publishing
 
-This folder is the npm package **`kinetic-typography-kit`**, CLI **`kt`**. Current version: **0.3.0** (published).
+This folder is the npm package **`kinetic-typography-kit`**, CLI **`kt`**. Current version: **0.4.0** (pending publish).
 
 The unscoped name **`kinetic-typography` is already taken on npm**; `kinetic-typography-kit` is the published package. A scoped name such as `@rythamo/kinetic-typography` is also an option if you create the npm scope.
 
-## What changed in 0.3.0
+## What changed in 0.4.0
 
-- Added **08 — Multi-plane + tracking**: `kt stack` (back text → subject → front text) and `kt track` (optical-flow tracked text tag).
-- Added `--back`/`--front` repeated layers to `kt stack`.
-- Added MediaPipe roto (`kt roto`) and the `kt behind` composite.
-- Added **06 — Video matte** (dual-video text matte) and `kt matte`.
-- Added `--text` to `kt render` for pages that read `?text=`.
-- Rebranded the docs as a general editing-effects kit, independent of any one video project.
+- Added **09 — Variable-font pulse**, **10 — 3D extrude**, **11 — Grain / texture** and **12 — Audio-reactive**.
+- Added `kt audio` — per-frame RMS envelope from any audio file, for canvas effects.
+- Added a **review gallery** at `review/index.html` with all 12 final clips, filters and search.
+- Added Archivo Variable, a dark typography stage and a synthetic 120 BPM beat.
+
+Earlier 0.3.0 added **06 — Video matte** (`kt matte`), **07 — Text behind subject** (`kt roto`, `kt behind`), **08 — Multi-plane + tracking** (`kt stack`, `kt track`) and `--text` on `kt render`.
 
 ## Try it locally
 
@@ -31,6 +31,15 @@ node bin/kt.js roto SOURCE.mp4 -o /tmp/matte.mp4 --duration 5
 node bin/kt.js behind SOURCE.mp4 /tmp/story.mov /tmp/matte.mp4 -o /tmp/behind.mp4 --duration 5
 node bin/kt.js track SOURCE.mp4 -o /tmp/tag.mov --text TRACK --x 400 --y 590 --duration 5
 node bin/kt.js stack SOURCE.mp4 /tmp/matte.mp4 --back /tmp/story.mov --front /tmp/tag.mov -o /tmp/stack.mp4 --duration 5
+node bin/kt.js audio assets/beat.wav -o /tmp/envelope.js --duration 5
+node bin/kt.js render effects/12-audio-reactive/code/audio-pulse.html -o /tmp/bass.mov --duration 5 --text BASS
+```
+
+Review everything in one gallery:
+
+```bash
+xdg-open review/index.html
+bash review/link-videos.sh   # local copies in review/videos/
 ```
 
 ## Install in another project
@@ -43,16 +52,26 @@ npx kt render code/my-effect.html out/my-effect.mov
 
 ## Publish to npm
 
+The npm account requires 2FA for write actions. A normal granular token can **stage** a release, but a maintainer must approve it with 2FA:
+
 ```bash
 cd /home/rythamo/data/kinetic-typography
-npm login
-npm pack --dry-run     # inspect exactly what will be uploaded
+npm pack --dry-run          # inspect exactly what will be uploaded
+npm stage publish --access public
+npm stage list              # copy the stage id
+npm stage approve <stage-id>
+```
+
+Direct publish works if you use a granular token with **Bypass 2FA** enabled (checked at token creation), or publish interactively:
+
+```bash
 npm publish --access public
 ```
 
 - For a scoped package, change `"name"` to `@yourname/kinetic-typography`; npm requires `--access public` for a public scoped package.
-- Bump with `npm version patch` (or `minor` / `major`), then `npm publish`.
+- Bump with `npm version patch` (or `minor` / `major`), then publish/stage.
 - If you do **not** want it public, use `npm publish --access restricted` (scoped) or a private registry.
+- Do **not** approve an older staged version after a newer one exists; reject it with `npm stage reject <stage-id>`.
 
 ## Install from GitHub instead
 
@@ -90,9 +109,9 @@ The MediaPipe selfie model downloads automatically (~8 MB) to `~/.cache/kt/`. Se
 
 ## What is in the npm package
 
-Included: `bin/`, `src/` (including `roto.py` and `track_text.py`), `templates/`, `assets/`, `prompts/`, `glossary.md`, the effect `code/`, `README.md`, `preview/` and sample `output/` files, and the docs.
+Included: `bin/`, `src/` (including `roto.py`, `track_text.py` and `audio.js`), `templates/`, `assets/` (fonts, stage, beat, ocean), `prompts/`, `glossary.md`, the effect `code/`, `README.md`, `preview/` and sample `output/` files, `review/` (gallery HTML/README), and the docs.
 
-Excluded: `node_modules/`, the rendered `effects/*/out/*.mov`, `package-lock.json`, and source footage that is not part of the package.
+Excluded: `node_modules/`, the rendered `effects/*/out/*.mov`, `review/videos/` local symlinks, `package-lock.json`, and source footage that is not part of the package.
 
 Check with:
 

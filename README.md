@@ -4,7 +4,9 @@ Type-led video effects built as **HTML canvas overlays** and composited with **f
 
 Only the overlay goes through a browser. The source video is processed by ffmpeg, so renders stay fast and memory-low compared with a full HTML video framework.
 
-**npm:** `kinetic-typography-kit` **v0.3.0** · **CLI:** `kt` · **Repo:** [Rythamo8055/kinetic-typography-kit](https://github.com/Rythamo8055/kinetic-typography-kit)
+**npm:** `kinetic-typography-kit` **v0.4.0** · **CLI:** `kt` · **Repo:** [Rythamo8055/kinetic-typography-kit](https://github.com/Rythamo8055/kinetic-typography-kit)
+
+**Review all 12 clips in one gallery:** [`review/index.html`](review/index.html)
 
 ## Install
 
@@ -40,6 +42,7 @@ Publishing and install-from-GitHub steps are in [`PUBLISHING.md`](PUBLISHING.md)
 | `kt behind <source> <text> <matte> -o <out.mp4>` | **Text behind subject:** background → text → subject cutout |
 | `kt stack <source> <matte> -o <out.mp4> --back <text> [--back ...] --front <text> [--front ...]` | **Multi-plane text:** background → back text → subject → front text |
 | `kt track <video> -o <text.mov> --x <px> --y <px>` | Track a point and render a text tag + leader line |
+| `kt audio <audio> -o <envelope.js>` | Analyse audio into a per-frame RMS envelope for canvas effects |
 | `kt roto <video> -o <matte.mp4>` | Person matte with MediaPipe (optional Python dependency) |
 | `kt init <name>` | Scaffold a new effect folder |
 | `kt list` | List bundled effects |
@@ -65,6 +68,12 @@ npx kt track SOURCE.mp4 -o out/tag.mov --text TRACK --x 400 --y 590 --duration 5
 npx kt stack SOURCE.mp4 out/matte.mp4 \
   --back out/back.mov --front out/front.mov --front out/tag.mov \
   -o output/stack.mp4 --duration 5
+
+# 6. Audio-reactive type
+npx kt audio assets/beat.wav -o code/envelope.js --duration 5 --fps 30
+npx kt render code/audio-pulse.html -o out/audio-pulse.mov --duration 5
+npx kt composite assets/stage.mp4 out/audio-pulse.mov -o output/audio-pulse.mp4 \
+  --duration 5 --audio assets/beat.wav
 ```
 
 `kt render`, `kt behind`, `kt stack` and `kt track` accept `--text` for pages/tags that read it. `kt behind`, `kt stack` and `kt matte` accept `--audio track.wav` for a music bed or voiceover.
@@ -81,10 +90,14 @@ npx kt stack SOURCE.mp4 out/matte.mp4 \
 | 06 | **Video matte** — a second video replaces the black plate; video A plays inside the growing text mask, video B fills the rest; A takes over at the end. **No black, no fade.** | dual-video text matte, video matte composite, video-in-text, two-source text portal | [`code/mask-zoom.html`](effects/06-video-matte/code/mask-zoom.html) | [`output/video-matte-sample.mp4`](effects/06-video-matte/output/video-matte-sample.mp4) | [`preview/contact.jpg`](effects/06-video-matte/preview/contact.jpg) |
 | 07 | **Text behind subject** — a word slides behind a person; the subject matte hides it behind the head, hair and body. | text behind person/object, roto text, subject matte, occlusion text, depth layering | [`code/text-behind.html`](effects/07-text-behind-subject/code/text-behind.html) | [`output/text-behind-subject.mp4`](effects/07-text-behind-subject/output/text-behind-subject.mp4) | [`preview/contact.jpg`](effects/07-text-behind-subject/preview/contact.jpg) |
 | 08 | **Multi-plane + tracking** — a big slow word behind, a small fast word in front, and a tracked tag following the hand. | multi-layer text, parallax typography, tracked label, depth-layered type | [`back-word.html`](effects/08-multi-plane/code/back-word.html) · [`front-word.html`](effects/08-multi-plane/code/front-word.html) | [`output/multi-plane.mp4`](effects/08-multi-plane/output/multi-plane.mp4) | [`preview/contact.jpg`](effects/08-multi-plane/preview/contact.jpg) |
+| 09 | **Variable-font pulse** — one word breathes from hairline to black, twice. | variable font, weight pulse, living type | [`code/variable-pulse.html`](effects/09-variable-font-pulse/code/variable-pulse.html) | [`output/variable-pulse.mp4`](effects/09-variable-font-pulse/output/variable-pulse.mp4) | [`preview/contact.jpg`](effects/09-variable-font-pulse/preview/contact.jpg) |
+| 10 | **3D extrude** — 28 offset copies make a chunky slab with a slow yaw. | extruded type, fake 3D, long shadow | [`code/extrude.html`](effects/10-3d-extrude/code/extrude.html) | [`output/extrude.mp4`](effects/10-3d-extrude/output/extrude.mp4) | [`preview/contact.jpg`](effects/10-3d-extrude/preview/contact.jpg) |
+| 11 | **Grain / texture** — paper grain and fibers drift inside the letters. | print texture, analog type, risograph | [`code/grain-type.html`](effects/11-grain-texture/code/grain-type.html) | [`output/grain-type.mp4`](effects/11-grain-texture/output/grain-type.mp4) | [`preview/contact.jpg`](effects/11-grain-texture/preview/contact.jpg) |
+| 12 | **Audio-reactive** — a 120 BPM kick drives weight, scale, glow and a level line. | beat-reactive text, audio-driven type | [`code/audio-pulse.html`](effects/12-audio-reactive/code/audio-pulse.html) | [`output/audio-pulse.mp4`](effects/12-audio-reactive/output/audio-pulse.mp4) | [`preview/contact.jpg`](effects/12-audio-reactive/preview/contact.jpg) |
 
-**05 is the no-fade push-out. 06 is the dual-video version. 07 is the subject-occlusion effect. 08 adds parallax and tracked text.** 01–04 are kept because they document the evolution and are useful in other cuts.
+**05 is the no-fade push-out. 06 is the dual-video version. 07 is the subject-occlusion effect. 08 adds parallax and tracked text. 09–12 are the typography pack.** 01–04 are kept because they document the evolution and are useful in other cuts.
 
-The 05/06 demos were tuned around a **three-letter word**; retune `BASE`/`PAN` when changing the word. 07 and 08 are parameterized with `--text`.
+The 05/06 demos were tuned around a **three-letter word**; retune `BASE`/`PAN` when changing the word. 07–12 accept `--text` where it applies.
 
 ## The four composite types
 
@@ -139,7 +152,8 @@ The `render/` scripts are legacy repo helpers that use the installed `lower-thir
   ```bash
   python3 -m pip install opencv-python numpy pillow
   ```
-- Anton (SIL OFL 1.1) — `assets/Anton-Regular.ttf`; the HTMLs fall back to Google Fonts
+- **Fonts:** Anton and Archivo Variable (both SIL OFL 1.1) — `assets/Anton-Regular.ttf`, `assets/Archivo-Variable.ttf`; the HTMLs also fall back to Google Fonts
+- `kt audio` uses ffmpeg only; no extra Python package
 
 ## Gotchas
 
@@ -147,6 +161,7 @@ The `render/` scripts are legacy repo helpers that use the installed `lower-thir
 - **Source and matte must match** resolution, fps and duration. `kt behind` and `kt stack` rescale and trim both, but mismatched timing drifts.
 - **`kt stack` order:** `--back` layers go behind the subject; `--front` layers go in front. Repeated flags are composited in the order given (first back = bottom-most, first front = behind later fronts).
 - **`kt track` needs a textured point.** `--x`/`--y` are in output pixels. Use `--preview` and `--json` to check the point before a long render. If it drifts, raise `--smooth` or pick a different point.
+- **`kt audio` writes a JS file** (`window.AUDIO_ENVELOPE = [...]`). Keep it next to the effect HTML; the audio-reactive page falls back to a sine pulse if it is missing.
 - **`libx264` may be missing** in this ffmpeg build; the CLI detects `libopenh264` and falls back to it.
 - **Font path:** effect HTMLs reference `../../../assets/Anton-Regular.ttf` from `effects/<id>/code/`. `kt init` puts the font at `assets/` next to `code/`, so its template uses `../assets/`.
 - **Canvas size:** the bundled effects are 1280×720. Change `W`/`H` for other sources; the overlay must match the source size.
@@ -163,6 +178,10 @@ kinetic-typography/
 ├── package.json
 ├── assets/
 │   ├── Anton-Regular.ttf
+│   ├── Archivo-Variable.ttf
+│   ├── Archivo-OFL.txt
+│   ├── stage.mp4               # dark typography stage for 09–12
+│   ├── beat.wav                # 120 BPM synthetic beat for 12
 │   ├── nature-ocean.mp4
 │   └── OFL.txt
 ├── bin/kt.js
@@ -173,12 +192,18 @@ kinetic-typography/
 │   ├── layers.js               # kt matte + kt behind + kt stack
 │   ├── roto.js / roto.py       # MediaPipe person matte
 │   ├── track.js / track_text.py # optical-flow tracked text tag
+│   ├── audio.js                # kt audio RMS envelope
 │   └── utils.js
 ├── templates/
 │   └── effect-template.html
 ├── prompts/
 │   └── prompts.md
 ├── render/                     # legacy lower-thirds helpers
+├── review/                     # one gallery for every final clip
+│   ├── index.html
+│   ├── README.md
+│   ├── link-videos.sh
+│   └── videos/                 # local symlinks (gitignored)
 └── effects/
     ├── 01-static-knockout/
     ├── 02-grow-white/
@@ -187,7 +212,11 @@ kinetic-typography/
     ├── 05-zoom-through/
     ├── 06-video-matte/         # dual-video text matte
     ├── 07-text-behind-subject/ # roto + sandwich composite
-    └── 08-multi-plane/         # parallax + tracked text tag
+    ├── 08-multi-plane/         # parallax + tracked text tag
+    ├── 09-variable-font-pulse/ # weight-axis pulse
+    ├── 10-3d-extrude/          # 28-layer slab
+    ├── 11-grain-texture/       # paper grain + misregistration
+    └── 12-audio-reactive/      # RMS envelope drives the type
 ```
 
 ## Adding a new effect
@@ -199,12 +228,16 @@ kinetic-typography/
 5. Composite with the command that fits the effect (`composite`, `matte`, `behind`, or `stack`).
 6. Copy a contact sheet and a hero frame into `preview/`.
 7. Add it to the table above and to `prompts/prompts.md`.
+8. Add a card to `review/index.html` and a `link` line to `review/link-videos.sh`.
 
 ## Credits & inspiration
 
-- **Anton** — SIL Open Font License 1.1, Google Fonts (`assets/OFL.txt`).
+- **Anton / Archivo Variable** — SIL Open Font License 1.1, Google Fonts (`assets/OFL.txt`, `assets/Archivo-OFL.txt`).
 - **Renderer** — `lower-thirds` skill’s `render.mjs` (canvas → ProRes 4444 alpha); the CLI bundles its own version.
+- **Stage** — generated with ffmpeg `gradients`, `noise` and `vignette`.
+- **Beat** — synthetic 120 BPM (`assets/beat.wav`), so there are no sample-clearance issues.
 - **Roto** — [MediaPipe Selfie Multiclass](https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter), [RobustVideoMatting](https://github.com/PeterL1n/RobustVideoMatting) (GPL-3.0) and [Cutie](https://github.com/hkchengrex/Cutie) for higher-quality mattes.
 - **Tracking** — [OpenCV Lucas–Kanade optical flow](https://docs.opencv.org/4.x/d4/d1f/tutorial_py_lucas_kanade.html), with median + EMA smoothing.
 - **Pipeline ideas** — [Remotion](https://github.com/remotion-dev/remotion) (compositions as code, props, batch rendering), [Motion Canvas](https://github.com/motion-canvas/motion-canvas) (generator-based timelines), [gl-transitions](https://github.com/gl-transitions/gl-transitions) (shader transition vocabulary).
-- **Sample footage** — a talking-head clip for 07/08, a pixel-ocean loop for 06. Earlier demos use a gameplay montage; the kit is independent of any one project.
+- **Sample footage** — a talking-head clip for 07/08, a pixel-ocean loop for 06, and a generated stage for 09–12. Earlier demos use a gameplay montage; the kit is independent of any one project.
+- **Review gallery** — vanilla HTML/CSS/JS in `review/`; videos stay in `effects/*/output/` and are linked, not duplicated.

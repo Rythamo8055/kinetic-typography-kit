@@ -32,6 +32,12 @@ There is no single universal name. Use the term that fits the discipline, or use
 | **Tracked text** / **text tag** | A label pinned to a point on the subject; it follows the motion. | Motion graphics, sports edits |
 | **Leader line** | A thin line connecting a label to its tracked point. | UI, motion graphics |
 | **Foreground/background text** | Text split across the subject so part is hidden and part is on top. | Compositing |
+| **Variable font** | One font file with continuous axes (weight, width, optical size) instead of separate static weights. | Typography |
+| **Weight axis** / **width axis** | The `wght` / `wdth` controls inside a variable font. | Typography |
+| **3D extrude** / **extruded type** | Type given depth by repeating offset copies or real 3D geometry. | Motion graphics |
+| **Grain / print texture** | Noise, paper fibers, halftone or risograph texture applied to the type. | Print, motion design |
+| **Audio-reactive type** | Type driven by an audio signal: amplitude, beat, frequency bands. | Music visuals |
+| **RMS envelope** | Per-frame loudness of an audio track; a simple, readable driver for animation. | Audio |
 | **Segmentation** | Per-pixel classification (person vs background) used to build a matte. | Computer vision |
 | **Sandwich composite** | Background → text → subject cutout, so the text sits between the plates. | This library (07) |
 | **Holdout matte** | A matte that removes part of a layer so another layer can sit in front. | VFX |
@@ -40,7 +46,7 @@ There is no single universal name. Use the term that fits the discipline, or use
 | **See-through text** / **cutout text** | Colloquial names for the knockout look. | Social video |
 | **Kinetic text matte** | A useful umbrella for the whole family. | This library |
 
-## The exact names for this library’s four current effects
+## The exact names for this library’s current effects
 
 > **Knockout-text zoom-through** (05)  
 > also: **transparent text-matte zoom reveal**, **text portal zoom**, **through-the-letter transition**
@@ -54,6 +60,18 @@ There is no single universal name. Use the term that fits the discipline, or use
 > **Multi-plane + tracked text** (08)  
 > also: **parallax typography**, **multi-layer text**, **tracked text tag**, **foreground/background text**
 
+> **Variable-font pulse** (09)  
+> also: **variable-weight animation**, **living type**, **responsive type**
+
+> **3D extrude** (10)  
+> also: **extruded type**, **fake 3D text**, **block type**, **long-shadow type**
+
+> **Grain / texture type** (11)  
+> also: **paper texture type**, **print grain**, **risograph type**, **analog type**
+
+> **Audio-reactive type** (12)  
+> also: **beat-reactive text**, **audio-driven type**, **music pulse**
+
 One-sentence briefs for an editor:
 
 > “A **knockout-text zoom-through**: the word is punched out so the footage shows through the letters, then it scales up and we zoom through the letter until the video fills the frame — no fade, no white fill.”
@@ -63,3 +81,7 @@ One-sentence briefs for an editor:
 > “**Text behind subject**: a subject matte cuts the person out and the word passes behind them, so the head and body occlude the type. No green screen.”
 
 > “**Multi-plane text with a tracked tag**: a big slow word sits behind the person, a small fast word sits in front, and a tracked label follows the hand. The speed difference sells the depth.”
+
+> “**Variable-font pulse**: one word breathes from hairline to black, twice. No movement, just the letterforms changing weight.”
+
+> “**Audio-reactive type**: every kick pushes the word heavier, larger and brighter, with a level line underneath.”

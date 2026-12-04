@@ -15,6 +15,7 @@ import { composite } from './composite.js';
 import { matte, behind, stack } from './layers.js';
 import { roto } from './roto.js';
 import { trackText } from './track.js';
+import { audioEnvelope } from './audio.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
@@ -30,6 +31,7 @@ Usage:
   kt behind <source> <text-overlay> <matte> -o <out.mp4> [--duration 5] [--audio <track>] [--fps 30]
   kt stack <source> <matte> -o <out.mp4> --back <text.mov> [--back ...] --front <text.mov> [--front ...] [--duration 5] [--fps 30]
   kt track <video> -o <text.mov> --text TRACK --x 400 --y 590 [--duration 5] [--fps 30] [--offset-x -150] [--offset-y -80]
+  kt audio <audio> -o <envelope.js> [--duration 5] [--fps 30]
   kt roto <video> -o <matte.mp4> [--duration 5] [--start 0] [--fps 30] [--width 1280] [--height 720]
   kt init <name> [--dir <path>]
   kt list
@@ -45,6 +47,7 @@ matte:      video A inside an alpha text mask, video B outside.
 behind:     background -> text -> subject cutout (text behind subject).
 stack:      background -> back text -> subject -> front text (multi-plane).
 track:      track a point and render a text tag that follows it.
+audio:      analyse audio into a per-frame envelope for canvas effects.
 roto:       MediaPipe person matte; needs python3 + mediapipe + opencv-python.
 
 The page must expose window.draw(frame), window.FPS and window.FRAMES.
@@ -185,6 +188,21 @@ async function cmdTrack(values, positionals) {
   console.log(`Wrote ${result.output}`);
 }
 
+async function cmdAudio(values, positionals) {
+  const input = positionals[0];
+  const output = values.output;
+  if (!input || !output) {
+    throw new Error('usage: kt audio <audio> -o <envelope.js> [--duration 5] [--fps 30]');
+  }
+  const result = await audioEnvelope({
+    input,
+    output,
+    fps: values.fps ? Number(values.fps) : 30,
+    duration: values.duration ? Number(values.duration) : 5,
+  });
+  console.log(`Wrote ${result.frames} envelope frames -> ${result.output}`);
+}
+
 async function cmdRoto(values, positionals) {
   const input = positionals[0];
   const output = values.output;
@@ -321,6 +339,7 @@ export async function main(argv) {
   if (command === 'behind') return cmdBehind(values, positionals);
   if (command === 'stack') return cmdStack(values, positionals);
   if (command === 'track') return cmdTrack(values, positionals);
+  if (command === 'audio') return cmdAudio(values, positionals);
   if (command === 'roto') return cmdRoto(values, positionals);
   if (command === 'init') return cmdInit(values, positionals);
   if (command === 'list') return cmdList();

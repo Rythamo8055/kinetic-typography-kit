@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kinetic Typography Kit — Review</title>
+<style>
+  @font-face {
+    font-family: 'ArchivoVar';
+    src: url('../assets/Archivo-Variable.ttf') format('truetype');
+    font-weight: 100 900;
+    font-stretch: 62% 125%;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'AntonLocal';
+    src: url('../assets/Anton-Regular.ttf') format('truetype');
+    font-display: swap;
+  }
+
+  :root {
+    --bg: #0b0a08;
+    --panel: #13110e;
+    --panel-2: #181510;
+    --cream: #f2efe4;
+    --muted: #9b9283;
+    --gold: #e8b04b;
+    --line: #2a2620;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1100px 600px at 15% -10%, rgba(232,176,75,.12), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(120,90,50,.10), transparent 55%),
+      var(--bg);
+    color: var(--cream);
+    font-family: 'ArchivoVar', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-weight: 400;
+  }
+
+  a { color: var(--gold); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  header {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 72px 32px 36px;
+  }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--gold);
+    font-size: 12px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    margin-bottom: 22px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 34px;
+    height: 1px;
+    background: var(--gold);
+    display: inline-block;
+  }
+
+  h1 {
+    font-family: 'AntonLocal', Anton, sans-serif;
+    font-size: clamp(54px, 9vw, 128px);
+    line-height: .88;
+    letter-spacing: -2px;
+    margin: 0 0 22px;
+    max-width: 1000px;
+  }
+
+  .lede {
+    max-width: 720px;
+    color: var(--muted);
+    font-size: clamp(16px, 1.6vw, 20px);
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .bar-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(11,10,8,.86);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .bar {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .filter, .search {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--cream);
+    border-radius: 999px;
+    padding: 9px 15px;
+    font: inherit;
+    font-size: 13px;
+    letter-spacing: .02em;
+    cursor: pointer;
+    transition: border-color .2s, background .2s, color .2s;
+  }
+  .filter:hover, .search:hover { border-color: #4a4234; }
+  .filter.active {
+    background: var(--cream);
+    color: #111;
+    border-color: var(--cream);
+  }
+  .search {
+    margin-left: auto;
+    min-width: 210px;
+    cursor: text;
+    outline: none;
+  }
+  .search:focus { border-color: var(--gold); }
+  .count {
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding-left: 4px;
+  }
+
+  main {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 34px 32px 80px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .card {
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    overflow: hidden;
+    transition: border-color .25s, transform .25s;
+  }
+  .card:hover {
+    border-color: #4a4234;
+    transform: translateY(-2px);
+  }
+  .card[hidden] { display: none; }
+
+  .video-wrap {
+    position: relative;
+    background: #000;
+    border-bottom: 1px solid var(--line);
+  }
+  video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+  }
+
+  .body { padding: 20px 22px 22px; }
+
+  .topline {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .num {
+    color: var(--gold);
+    font-size: 12px;
+    letter-spacing: .18em;
+  }
+  h2 {
+    font-size: 21px;
+    line-height: 1.15;
+    margin: 0;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+  .body p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0 0 14px;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 16px;
+  }
+  .tags span {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 9px;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+
+  .file {
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  footer {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 32px 60px;
+    color: var(--muted);
+    font-size: 13px;
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--line);
+    padding-top: 24px;
+  }
+
+  @media (max-width: 860px) {
+    header { padding: 52px 20px 28px; }
+    .bar { padding: 12px 20px; }
+    main { padding: 24px 20px 64px; }
+    footer { padding: 20px 20px 48px; }
+    .grid { grid-template-columns: 1fr; }
+    .search { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Kinetic Typography Kit / Review</div>
+  <h1>All effects.<br>One screen.</h1>
+  <p class="lede">
+    Twelve clips, five to six seconds each. Click a video to play. Only the audio-reactive
+    effect has sound. Filter by category or search by name. 01–06 are the original 1MB
+    experiments (legacy); 07–12 are the current kit.
+  </p>
+</header>
+
+<div class="bar-wrap">
+  <div class="bar">
+    <button class="filter active" data-filter="all">All <span id="count">12</span></button>
+    <button class="filter" data-filter="matte">Matte / portal</button>
+    <button class="filter" data-filter="subject">Behind subject</button>
+    <button class="filter" data-filter="type">Typography</button>
+    <button class="filter" data-filter="audio">Audio</button>
+    <input id="search" class="search" type="search" placeholder="Search effects…" aria-label="Search effects">
+  </div>
+</div>
+
+<main>
+  <div class="grid" id="grid">
+
+    <article class="card" data-cat="matte">
+      <div class="video-wrap">
+        <video src="../effects/01-static-knockout/output/static-knockout.mp4" poster="../effects/01-static-knockout/preview/frame.jpg" controls preload="none" playsinline></video>
+      </div>
+      <div class="body">
+        <div class="topline"><span class="num">01</span><h2>Static knockout</h2></div>
+        <p>A transparent word hole in a black card; the card fades away and reveals the footage.</p>
+        <div class="tags"><span>legacy 1MB</span><span>knockout</span><span>5s</span><span>720p</span></div>
+        <a class="file" href="../effects/01-static-knockout/output/static-knockout.mp4" target="_blank" rel="noopener">Open MP4 ↗</a>
+      </div>
+    </article>
+
+    <article class="card" data-cat="matte">
+      <div class="video-wrap">
+        <video src="../effects/02-grow-white/output/grow-white.mp4" poster="../effects/02-grow-white/preview/frame.jpg" controls preload="none" playsinline></video>
+      </div>
+      <div class="body">
+        <div class="topline"><span class="num">02</span><h2>Growing white</h2></div>
+        <p>Cream type starts small, grows, then the card and the type fade together.</p>
+        <div class="tags"><span>legacy 1MB</span><span>text zoom</span><span>5s</span><span>720p</span></div>
+        <a class="file" href="../effects/02-grow-white/output/grow-white.mp4" target="_blank" rel="noopener">Open MP4 ↗</a>
+      </div>
+    </article>
+
+    <article class="card" data-cat="matte">
+      <div class="video-wrap">
+        <video src="../effects/03-grow-knockout/output/grow-knockout.mp4" poster="../effects/03-grow-knockout/preview/frame.jpg" controls preload="none" playsinline></video>
+      </div>
+      <div class="body">
+        <div class="topline"><span class="num">03</span><h2>Growing knockout</h2></div>
+        <p>A transparent word hole grows over the footage, then the black card fades.</p>
+        <div class="tags"><span>legacy 1MB</span><span>knockout</span><span>5s</span><span>720p</span></div>
+        <a class="file" href="../effects/03-grow-knockout/output/grow-knockout.mp4" target="_blank" rel="noopener">Open MP4 ↗</a>
+      </div>
+    </article>
+
+    <article class="card" data-cat="matte">
+      <div class="video-wrap">
+        <video src="../effects/04-grow-reveal/output/grow-reveal.mp4" poster="../effects/04-grow-reveal/preview/frame.jpg" controls preload="none" playsinline></video>
+      </div>
+      <div class="body">
+        <div class="topline"><span class="num">04</span><h2>Fill-to-matte reveal</h2></div>
+        <p>Cream fill dissolves into the letter hole so the footage appears through the type.</p>
+        <div class="tags"><span>legacy 1MB</span><span>fill dissolve</span><span>5s</span><span>720p</span></div>
+        <a class="file" href="../effects/04-grow-reveal/output/grow-reveal.mp4" target="_blank" rel="noopener">Open MP4 ↗</a>
+      </div>
+    </article>
+
+    <article class="card" data-cat="matte">
+      <div class="video-wrap">
+        <video src="../effects/05-zoom-through/output/zoom-through.mp4" poster="../effects/05-zoom-through/preview/frame.jpg" controls preload="none" playsinline></video>
+      </div>
+      <div class="body">
+        <div class="topline"><span class="num">05</span><h2>Zoom-through</h2></div>
+        <p>The word keeps growing until the frame is inside the stroke. No fade, no white fill.</p>
+        <div class="tags"><span>legacy 1MB</span><span>text portal</span><span>6s</span><span>720p60</span></div>
+        <a class="file" href="../effects/05-zoom-through/output/zoom-through.mp4" target="_blank" rel="noopener">Open MP4 ↗</a>
+      </div>
+    </article>
+
+    <article class="card" data-cat="matte">
+      <div class="video-wrap">
+        <video src="../effects/06-video-matte/output/video-matte-sample.mp4" poster="../effects/06-video-matte/preview/frame.jpg" controls preload="none" playsinline></video>
+      </div>
+      <div class="body">
+        <div class="topline"><span class="num">06</span><h2>Video matte</h2></div>
+        <p>Two videos: A inside the growing word, B outside. The word becomes a full-frame portal.</p>
+        <div class="tags"><span>legacy 1MB</span><span>dual video</span><span>6s</span><span>720p60</span></div>
+        <a class="file" href="../effects/06-video-matte/output/video-matte-sample.mp4" target="_blank" rel="noopener">Open MP4 ↗</a>
+      </div>
+    </article>
+
+    <article class="card" data-cat="subject">
+      <div class="video-wrap">
+        <video src="../effects/07-text-behind-subject/output/text-behind-subject.mp4" poster="../effects/07-text-behind-subject/preview/frame.jpg" controls preload="none" playsinline></video>
+      </div>
+      <div class="body">
+        <div class="topline"><span class="num">07</span><h2>Text behind subject</h2></div>
+        <p>A word slides behind a person; the subject matte hides it behind the head, hair and body.</p>
+        <div class="tags"><span>subject matte</span><span>5s</span><span>720p30</span></div>
+        <a class="file" href="../effects/07-text-behind-subject/output/text-behind-subject.mp4" target="_blank" rel="noopener">Open MP4 ↗</a>
+      </div>
+    </article>
+
+    <article class="card" data-cat="subject">
+      <div class="video-wrap">
+        <video src="../effects/08-multi-plane/output/multi-plane.mp4" poster="../effects/08-multi-plane/preview/frame.jpg" controls preload="none" playsinline></video>
+      </div>
+      <div class="body">
+        <div class="topline"><span class="num">08</span><h2>Multi-plane + tracking</h2></div>
+        <p>Slow word behind, fast word in front, and a tracked tag following the hand.</p>
+        <div class="tags"><span>parallax</span><span>tracking</span><span>5s</span></div>
+        <a class="file" href="../effects/08-multi-plane/output/multi-plane.mp4" target="_blank" rel="noopener">Open MP4 ↗</a>
+      </div>
+    </article>
+
+    <article class="card" data-cat="type">
+      <div class="video-wrap">
+        <video src="../effects/09-variable-font-pulse/output/variable-pulse.mp4" poster="../effects/09-variable-font-pulse/preview/frame.jpg" controls preload="none" playsinline></video>
+      </div>
+      <div class="body">
+        <div class="topline"><span class="num">09</span><h2>Variable-font pulse</h2></div>
+        <p>Weight moves from hairline to black and back, twice. The letterforms breathe.</p>
+        <div class="tags"><span>variable font</span><span>5s</span><span>720p30</span></div>
+        <a class="file" href="../effects/09-variable-font-pulse/output/variable-pulse.mp4" target="_blank" rel="noopener">Open MP4 ↗</a>
+      </div>
+    </article>
+
+    <article class="card" data-cat="type">
+      <div class="video-wrap">
+        <video src="../effects/10-3d-extrude/output/extrude.mp4" poster="../effects/10-3d-extrude/preview/frame.jpg" controls preload="none" playsinline></video>
+      </div>
+      <div class="body">
+        <div class="topline"><span class="num">10</span><h2>3D extrude</h2></div>
+        <p>28 offset copies make a chunky slab of type with a slow yaw and a gold edge.</p>
+        <div class="tags"><span>extrude</span><span>fake 3D</span><span>5s</span></div>
+        <a class="file" href="../effects/10-3d-extrude/output/extrude.mp4" target="_blank" rel="noopener">Open MP4 ↗</a>
+      </div>
+    </article>
+
+    <article class="card" data-cat="type">
+      <div class="video-wrap">
+        <video src="../effects/11-grain-texture/output/grain-type.mp4" poster="../effects/11-grain-texture/preview/frame.jpg" controls preload="none" playsinline></video>
+      </div>
+      <div class="body">
+        <div class="topline"><span class="num">11</span><h2>Grain / texture</h2></div>
+        <p>Paper grain and fibers drift inside the letters, with a subtle RGB misregistration.</p>
+        <div class="tags"><span>grain</span><span>print</span><span>5s</span></div>
+        <a class="file" href="../effects/11-grain-texture/output/grain-type.mp4" target="_blank" rel="noopener">Open MP4 ↗</a>
+      </div>
+    </article>
+
+    <article class="card" data-cat="audio">
+      <div class="video-wrap">
+        <video src="../effects/12-audio-reactive/output/audio-pulse.mp4" poster="../effects/12-audio-reactive/preview/frame.jpg" controls preload="none" playsinline></video>
+      </div>
+      <div class="body">
+        <div class="topline"><span class="num">12</span><h2>Audio-reactive</h2></div>
+        <p>A 120 BPM kick drives weight, scale, glow and the level line. Sound on.</p>
+        <div class="tags"><span>audio</span><span>RMS</span><span>5s</span></div>
+        <a class="file" href="../effects/12-audio-reactive/output/audio-pulse.mp4" target="_blank" rel="noopener">Open MP4 ↗</a>
+      </div>
+    </article>
+
+  </div>
+</main>
+
+<footer>
+  <span>kinetic-typography-kit · v0.4.0</span>
+  <a href="https://github.com/Rythamo8055/kinetic-typography-kit" target="_blank" rel="noopener">GitHub ↗</a>
+  <a href="https://www.npmjs.com/package/kinetic-typography-kit" target="_blank" rel="noopener">npm ↗</a>
+  <span>Local copies: <code>review/videos/</code></span>
+</footer>
+
+<script>
+  const buttons = [...document.querySelectorAll('.filter')];
+  const cards = [...document.querySelectorAll('.card')];
+  const search = document.getElementById('search');
+  const count = document.getElementById('count');
+  let active = 'all';
+
+  function apply() {
+    const query = search.value.trim().toLowerCase();
+    let visible = 0;
+    for (const card of cards) {
+      const categoryOk = active === 'all' || card.dataset.cat === active;
+      const textOk = !query || card.textContent.toLowerCase().includes(query);
+      card.hidden = !(categoryOk && textOk);
+      if (!card.hidden) visible++;
+    }
+    count.textContent = visible;
+  }
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      active = button.dataset.filter;
+      for (const other of buttons) other.classList.toggle('active', other === button);
+      apply();
+    });
+  }
+  search.addEventListener('input', apply);
+  apply();
+</script>
+</body>
+</html>

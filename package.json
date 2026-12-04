@@ -1,7 +1,7 @@
 {
   "name": "kinetic-typography-kit",
-  "version": "0.3.0",
-  "description": "Type-led video effects: HTML canvas overlays rendered to transparent video and composited with ffmpeg. Knockout text, dual-video text mattes, zoom-through transitions, text behind subject, multi-plane parallax and tracked text tags.",
+  "version": "0.4.0",
+  "description": "Type-led video effects: HTML canvas overlays rendered to transparent video and composited with ffmpeg. Knockout text, dual-video mattes, zoom-through, text behind subject, multi-plane parallax, tracked tags, variable-font, 3D, grain and audio-reactive type.",
   "type": "module",
   "main": "./src/index.js",
   "exports": {
@@ -24,7 +24,8 @@
     "effects/*/code",
     "effects/*/README.md",
     "effects/*/preview",
-    "effects/*/output"
+    "effects/*/output",
+    "review"
   ],
   "scripts": {
     "test": "node bin/kt.js --help"
@@ -40,6 +41,11 @@
     "video-in-text",
     "multi-plane-text",
     "parallax",
+    "variable-font",
+    "3d-text",
+    "extruded-type",
+    "grain",
+    "audio-reactive",
     "text-tracking",
     "motion-tracking",
     "rotoscoping",
