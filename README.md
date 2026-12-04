@@ -4,20 +4,19 @@ Type-led video effects built as **HTML canvas overlays** and composited with **f
 
 Only the overlay goes through a browser. The source video is processed by ffmpeg, so renders stay fast and memory-low compared with a full HTML video framework.
 
-**npm:** `kinetic-typography-kit` · **CLI:** `kt` · **Repo:** [Rythamo8055/kinetic-typography-kit](https://github.com/Rythamo8055/kinetic-typography-kit)
+**npm:** `kinetic-typography-kit` **v0.3.0** · **CLI:** `kt` · **Repo:** [Rythamo8055/kinetic-typography-kit](https://github.com/Rythamo8055/kinetic-typography-kit)
 
 ## Install
 
-> **Version note:** the repo is at **0.3.0**; npm `latest` is **0.1.0** until the next publish.
+```bash
+npm i -D kinetic-typography-kit
+npx kt --help
+```
+
+From GitHub instead:
 
 ```bash
-# latest code from the repo (0.3.0)
 npm i -D github:Rythamo8055/kinetic-typography-kit
-
-# npm registry (0.1.0 until the next publish)
-npm i -D kinetic-typography-kit
-
-npx kt --help
 ```
 
 Local development:

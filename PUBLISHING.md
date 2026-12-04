@@ -1,6 +1,6 @@
 # Package & publishing
 
-This folder is the npm package **`kinetic-typography-kit`**, CLI **`kt`**. Current local version: **0.3.0** (not published yet).
+This folder is the npm package **`kinetic-typography-kit`**, CLI **`kt`**. Current version: **0.3.0** (published).
 
 The unscoped name **`kinetic-typography` is already taken on npm**; `kinetic-typography-kit` is the published package. A scoped name such as `@rythamo/kinetic-typography` is also an option if you create the npm scope.
 
